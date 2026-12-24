@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6f4">
+  <title>待回答池 · 宁大校园事务</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="workspace-page">
+    <section class="page-heading">
+      <div>
+        <div class="section-kicker"><i data-lucide="users" style="width:13px;height:13px"></i><span>COMMUNITY ANSWERS</span></div>
+        <h1>待回答问题池</h1>
+        <p>没有可靠答案的提问会自动汇聚于此（敏感个人信息已自动脱敏）。欢迎补充你确认的办理经验与官方来源，经审核通过后即可服务更多同学。</p>
+      </div>
+      <div class="heading-stats">
+        <div class="heading-stat">
+          <strong id="open-count">0</strong>
+          <span>等待补充/审核</span>
+        </div>
+        <div class="heading-stat">
+          <strong id="resolved-count">0</strong>
+          <span>已审核采纳</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="filter-bar" aria-label="问题筛选">
+      <div class="segmented" id="status-filter" role="group" aria-label="问题状态">
+        <button type="button" data-status="" class="active">全部</button>
+        <button type="button" data-status="待回答">待回答</button>
+        <button type="button" data-status="待审核">待审核</button>
+        <button type="button" data-status="已解决">已解决</button>
+      </div>
+      <label class="search-field">
+        <i data-lucide="search" style="width:16px;height:16px"></i>
+        <span class="sr-only">搜索问题</span>
+        <input id="question-search" type="search" maxlength="100" placeholder="按关键词搜索待回答问题">
+      </label>
+    </section>
+
+    <section class="question-layout">
+      <div class="question-list" id="question-list" aria-live="polite"></div>
+      <aside class="question-detail" id="question-detail">
+        <div class="detail-empty">
+          <i data-lucide="messages-square" style="width:26px;height:26px"></i>
+          <h2>选择一个问题</h2>
+          <p>查看系统拆解的问题特征、已有回答，或补充你的答案。</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script src="/static/vendor/lucide.min.js"></script>
+  <script src="/static/shell.js"></script>
+  <script src="/static/pending.js"></script>
+</body>
+</html>

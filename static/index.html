@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6f4">
+  <title>智能问答 · 宁大校园事务</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="ask-page">
+    <section class="ask-hero">
+      <div class="ask-hero-top">
+        <div>
+          <div class="section-kicker"><i data-lucide="sparkles" style="width:13px;height:13px"></i><span>CAMPUS SERVICE DESK</span></div>
+          <h1>今天想办什么校园事务？</h1>
+          <p>基于校级知识库与词典检索办事入口、流程与时间节点。系统仅返回有据可查的原文，绝不编造政策；无法确认时可进入待回答池或申请人工协助。</p>
+        </div>
+        <div class="hero-actions">
+          <button class="secondary-button" id="open-tickets-btn" type="button">
+            <i data-lucide="ticket" style="width:15px;height:15px"></i>
+            <span>我的工单</span>
+            <span class="nav-count tone-amber" id="my-tickets-count" hidden>0</span>
+          </button>
+          <button class="primary-button" id="open-handoff-btn" type="button">
+            <i data-lucide="headset" style="width:15px;height:15px"></i>
+            <span>人工协助</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="category-strip" id="category-strip" aria-label="按分类浏览常见问答"></div>
+      <div class="browse-panel" id="browse-panel" hidden>
+        <div class="browse-panel-head">
+          <strong id="browse-title">分类问答</strong>
+          <button class="ghost-button" id="close-browse" type="button">收起</button>
+        </div>
+        <div class="browse-grid" id="browse-grid"></div>
+      </div>
+
+      <div class="example-list" id="examples" aria-label="示例问题"></div>
+    </section>
+
+    <section class="answer-stage" id="answer-stage" aria-live="polite">
+      <div class="stage-empty">
+        <div class="stage-icon"><i data-lucide="book-open"></i></div>
+        <h2>答案会出现在这里</h2>
+        <p>支持多轮连续提问。每条回答都会附带权威来源、适用范围、时效与审核状态。</p>
+      </div>
+    </section>
+
+    <section class="composer-wrap">
+      <div class="privacy-banner" id="privacy-banner" hidden>
+        <i data-lucide="shield-alert" style="width:16px;height:16px"></i>
+        <span id="privacy-banner-text"></span>
+      </div>
+      <form class="composer" id="ask-form">
+        <label class="sr-only" for="question">输入你的问题</label>
+        <textarea id="question" rows="1" maxlength="200" placeholder="例如：一卡通丢了怎么挂失？（请勿输入密码或完整证件号）"></textarea>
+        <button class="send-button" id="send" type="submit" aria-label="发送问题" title="发送问题">
+          <i data-lucide="send" style="width:18px;height:18px"></i>
+        </button>
+      </form>
+      <div class="composer-note">
+        <div class="composer-note-left">
+          <span>仅返回知识库原文</span>
+          <span>Enter 发送 · Shift+Enter 换行</span>
+          <span>请勿输入密码/身份证号等个人隐私</span>
+        </div>
+        <div class="composer-note-right">
+          <span class="char-counter" id="char-counter">0 / 200</span>
+          <button class="ghost-button" id="clear-stage" type="button" hidden>清空会话</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="handoff-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="handoff-modal-title">
+      <div class="modal-head">
+        <h2 id="handoff-modal-title">申请人工协助</h2>
+        <button class="modal-close" type="button" data-close-modal="handoff-modal" aria-label="关闭">
+          <i data-lucide="x" style="width:17px;height:17px"></i>
+        </button>
+      </div>
+      <form id="handoff-form">
+        <div class="form-grid">
+          <label class="field"><span>称呼</span><input name="requester" maxlength="30" required value="匿名同学" placeholder="如：2024级张同学"></label>
+          <label class="field"><span>联系方式（选填）</span><input name="contact" maxlength="100" placeholder="如：邮箱或院系班级（勿填密码）"></label>
+          <label class="field full"><span>需要协助的问题</span><textarea name="question" minlength="2" maxlength="500" required placeholder="请描述你遇到的具体问题"></textarea></label>
+          <label class="field full"><span>补充背景（选填）</span><textarea name="context" maxlength="1000" placeholder="例如：已尝试的操作、报错信息或适用时间"></textarea></label>
+          <input type="hidden" name="related_entry_id" value="">
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+          <button class="secondary-button" type="button" data-close-modal="handoff-modal">取消</button>
+          <button class="primary-button" type="submit"><i data-lucide="send" style="width:15px;height:15px"></i><span>提交协助工单</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="tickets-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="tickets-modal-title">
+      <div class="modal-head">
+        <h2 id="tickets-modal-title">我的人工协助工单</h2>
+        <button class="modal-close" type="button" data-close-modal="tickets-modal" aria-label="关闭">
+          <i data-lucide="x" style="width:17px;height:17px"></i>
+        </button>
+      </div>
+      <div id="tickets-body"></div>
+    </div>
+  </div>
+
+  <script src="/static/vendor/lucide.min.js"></script>
+  <script src="/static/shell.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

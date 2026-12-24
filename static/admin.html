@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6f4">
+  <title>教师管理后台 · 宁大校园事务</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="review-page">
+    <section class="page-heading">
+      <div>
+        <div class="section-kicker"><i data-lucide="shield-check" style="width:13px;height:13px"></i><span>ADMIN &amp; TEACHER CONSOLE</span></div>
+        <h1>校园知识库管理与审核后台</h1>
+        <p>支持知识条目的新增、编辑、删除与多维检索，自动拆解实体、意图、时效与风险特征；集中处理社区待审回答与学生人工协助工单，全操作留痕审计。</p>
+      </div>
+      <div class="heading-stats">
+        <div class="heading-stat">
+          <strong id="pending-total">0</strong>
+          <span>条知识待审</span>
+        </div>
+        <div class="heading-stat">
+          <strong id="handoff-open-total">0</strong>
+          <span>单待人工</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="reviewer-bar" aria-label="管理员身份设置">
+      <span class="reviewer-bar-title"><i data-lucide="user-check" style="width:15px;height:15px"></i>当前操作人</span>
+      <input id="global-reviewer" maxlength="30" placeholder="填写老师/管理员姓名（自动记忆）">
+      <input id="global-review-key" type="password" maxlength="200" placeholder="管理口令（未启用时可留空）" hidden>
+      <small id="reviewer-hint">仅保存在当前浏览器会话，执行增删改与审核时自动带入。</small>
+    </section>
+
+    <section class="review-summary" id="review-summary" aria-label="后台概览"></section>
+
+    <div class="review-tabs" role="tablist" aria-label="工作台视图">
+      <button type="button" role="tab" aria-selected="true" data-tab="knowledge">
+        <i data-lucide="book-open-check" style="width:15px;height:15px"></i>
+        <span>知识条目管理</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="answers">
+        <i data-lucide="message-square-plus" style="width:15px;height:15px"></i>
+        <span>社区回答审核</span>
+        <span class="tab-badge" id="tab-answers-badge" hidden>0</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="handoffs">
+        <i data-lucide="headset" style="width:15px;height:15px"></i>
+        <span>人工协助工单</span>
+        <span class="tab-badge" id="tab-handoffs-badge" hidden>0</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="history">
+        <i data-lucide="messages-square" style="width:15px;height:15px"></i>
+        <span>学生问答历史</span>
+        <span class="tab-badge" id="tab-history-badge" hidden>0</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="audit">
+        <i data-lucide="history" style="width:15px;height:15px"></i>
+        <span>审计日志</span>
+      </button>
+    </div>
+
+    <section class="review-panel" id="knowledge-panel">
+      <div class="filter-bar">
+        <label class="search-field">
+          <i data-lucide="search" style="width:16px;height:16px"></i>
+          <span class="sr-only">搜索知识</span>
+          <input id="knowledge-search" type="search" maxlength="100" placeholder="搜索问题ID、标准问法、答案、部门或来源">
+        </label>
+        <label class="select-field"><span>状态</span><select id="knowledge-status"></select></label>
+        <label class="select-field"><span>分类</span><select id="knowledge-category"></select></label>
+        <label class="select-field"><span>优先级</span><select id="knowledge-priority">
+          <option value="">全部</option><option value="high">高风险</option><option value="medium">中风险</option><option value="low">低风险</option>
+        </select></label>
+        <button class="primary-button" id="open-create-entry" type="button">
+          <i data-lucide="plus" style="width:16px;height:16px"></i>
+          <span>新增知识条目</span>
+        </button>
+      </div>
+      <div class="review-layout">
+        <div class="review-list" id="knowledge-list"></div>
+        <aside class="review-detail" id="knowledge-detail">
+          <div class="detail-empty"><i data-lucide="clipboard-check" style="width:26px;height:26px"></i><h2>选择一条知识</h2><p>查看拆解后的特征、原文、用户反馈，或进行编辑、删除与审核。</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="review-panel" id="answers-panel" hidden>
+      <div class="filter-bar">
+        <div class="segmented" id="answer-status" role="group" aria-label="回答状态">
+          <button type="button" data-status="待审核" class="active">待审核</button>
+          <button type="button" data-status="">全部</button>
+          <button type="button" data-status="已通过">已通过</button>
+          <button type="button" data-status="退回修订">退回修订</button>
+          <button type="button" data-status="不采用">不采用</button>
+        </div>
+      </div>
+      <div class="answer-review-list" id="answer-review-list"></div>
+    </section>
+
+    <section class="review-panel" id="handoffs-panel" hidden>
+      <div class="filter-bar">
+        <div class="segmented" id="handoff-status" role="group" aria-label="工单状态">
+          <button type="button" data-status="" class="active">全部</button>
+          <button type="button" data-status="待人工">待人工</button>
+          <button type="button" data-status="人工处理中">人工处理中</button>
+          <button type="button" data-status="已答复">已答复</button>
+          <button type="button" data-status="已关闭">已关闭</button>
+        </div>
+        <label class="search-field">
+          <i data-lucide="search" style="width:16px;height:16px"></i>
+          <span class="sr-only">搜索工单</span>
+          <input id="handoff-search" type="search" maxlength="100" placeholder="搜索工单问题或提问者">
+        </label>
+      </div>
+      <div class="review-layout">
+        <div class="review-list" id="handoff-list"></div>
+        <aside class="review-detail" id="handoff-detail">
+          <div class="detail-empty"><i data-lucide="headset" style="width:26px;height:26px"></i><h2>选择一个工单</h2><p>查看学生提问上下文，执行接单、要求补充信息、回复或关闭。</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="review-panel" id="history-panel" hidden>
+      <div class="filter-bar">
+        <div class="segmented" id="history-status" role="group" aria-label="命中状态">
+          <button type="button" data-status="" class="active">全部</button>
+          <button type="button" data-status="matched">直接命中</button>
+          <button type="button" data-status="ambiguous">候选模糊</button>
+          <button type="button" data-status="not_found">未命中</button>
+        </div>
+        <label class="search-field">
+          <i data-lucide="search" style="width:16px;height:16px"></i>
+          <span class="sr-only">搜索问答历史</span>
+          <input id="history-search" type="search" maxlength="100" placeholder="搜索学生提问、命中条目ID或会话号">
+        </label>
+        <button class="secondary-button" id="refresh-history" type="button">
+          <i data-lucide="refresh-cw" style="width:15px;height:15px"></i>
+          <span>刷新记录</span>
+        </button>
+      </div>
+      <div class="history-stats-bar" id="history-stats"></div>
+      <div class="history-list" id="history-list"></div>
+    </section>
+
+    <section class="review-panel" id="audit-panel" hidden>
+      <div class="filter-bar">
+        <div class="segmented" id="audit-filter" role="group" aria-label="日志类型">
+          <button type="button" data-type="" class="active">全部</button>
+          <button type="button" data-type="knowledge">知识管理</button>
+          <button type="button" data-type="answer">社区回答</button>
+          <button type="button" data-type="handoff">人工协助</button>
+        </div>
+      </div>
+      <div class="audit-list" id="audit-list"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="entry-modal" hidden>
+    <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="entry-modal-title">
+      <div class="modal-head">
+        <h2 id="entry-modal-title">新增知识条目</h2>
+        <button class="modal-close" type="button" data-close-modal="entry-modal" aria-label="关闭">
+          <i data-lucide="x" style="width:17px;height:17px"></i>
+        </button>
+      </div>
+      <form id="entry-form">
+        <input type="hidden" name="entry_id" value="">
+        <div class="form-grid">
+          <label class="field full"><span>标准问法 *</span><input name="question" minlength="2" maxlength="300" required placeholder="例如：本科生缓考如何在线申请？"></label>
+          <label class="field"><span>所属分类 *</span>
+            <select name="category" required>
+              <option value="教务学业">教务学业</option>
+              <option value="缴费校园卡">缴费校园卡</option>
+              <option value="宿舍生活">宿舍生活</option>
+              <option value="系统入口">系统入口</option>
+              <option value="学生事务">学生事务</option>
+              <option value="时间节点">时间节点</option>
+            </select>
+          </label>
+          <label class="field"><span>条目状态 *</span>
+            <select name="status" required>
+              <option value="已发布">已发布（立即参与检索）</option>
+              <option value="待审核">待审核（试运行参考）</option>
+              <option value="草稿">草稿（暂不公开）</option>
+              <option value="退回修订">退回修订</option>
+              <option value="已过期">已过期</option>
+            </select>
+          </label>
+          <label class="field full"><span>答案正文 *</span><textarea name="answer" minlength="5" maxlength="6000" required placeholder="请填写准确、可执行的办事入口、步骤与注意事项"></textarea></label>
+          <label class="field"><span>来源类型 *</span>
+            <select name="source_type" required>
+              <option value="官网通知">官网通知</option>
+              <option value="官网FAQ">官网FAQ</option>
+              <option value="内网通知">内网通知</option>
+              <option value="实机截图">实机截图</option>
+              <option value="学生经验">学生经验</option>
+              <option value="其他">其他</option>
+            </select>
+          </label>
+          <label class="field"><span>适用范围</span><input name="scope" maxlength="100" value="全体在校学生" placeholder="如：全日制本科生"></label>
+          <label class="field full"><span>来源依据（直接发布时必填）</span><input name="source" maxlength="1000" placeholder="如：宁波大学教务处官网《2026年缓考办理通知》及链接"></label>
+          <label class="field"><span>主责部门</span><input name="owner" maxlength="80" placeholder="如：教务处"></label>
+          <label class="field"><span>协办部门（选填）</span><input name="co_owner" maxlength="80" placeholder="如：信息中心"></label>
+          <label class="field full"><span>关联词条（顿号隔开）</span><input name="terms" maxlength="300" placeholder="如：缓考、期末考试、教务系统"></label>
+          <label class="field"><span>生效日期</span><input name="effective_date" type="date"></label>
+          <label class="field"><span>失效日期（选填）</span><input name="expiry_date" type="date"></label>
+          <label class="field"><span>操作人 *</span><input name="operator" maxlength="30" required placeholder="填写老师/管理员姓名"></label>
+          <label class="field"><span>变更备注（选填）</span><input name="note" maxlength="500" placeholder="简述新增或修改原因"></label>
+          <label class="field full" id="entry-key-wrap" hidden><span>管理口令 *</span><input name="review_key" type="password" maxlength="200" placeholder="填写管理口令"></label>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+          <button class="secondary-button" type="button" data-close-modal="entry-modal">取消</button>
+          <button class="primary-button" type="submit"><i data-lucide="save" style="width:15px;height:15px"></i><span id="entry-submit-label">保存条目</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="delete-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="modal-head">
+        <h2 id="delete-modal-title">确认删除知识条目</h2>
+        <button class="modal-close" type="button" data-close-modal="delete-modal" aria-label="关闭">
+          <i data-lucide="x" style="width:17px;height:17px"></i>
+        </button>
+      </div>
+      <form id="delete-form">
+        <input type="hidden" name="entry_id" value="">
+        <p class="result-copy" id="delete-modal-desc" style="margin-bottom:14px"></p>
+        <div class="form-grid">
+          <label class="field full"><span>操作人 *</span><input name="operator" maxlength="30" required placeholder="填写老师/管理员姓名"></label>
+          <label class="field full"><span>删除原因（选填）</span><input name="note" maxlength="500" placeholder="如：政策已废止 / 重复条目"></label>
+          <label class="field full" id="delete-key-wrap" hidden><span>管理口令 *</span><input name="review_key" type="password" maxlength="200" placeholder="填写管理口令"></label>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+          <button class="secondary-button" type="button" data-close-modal="delete-modal">取消</button>
+          <button class="danger-button" type="submit"><i data-lucide="trash-2" style="width:15px;height:15px"></i><span>确认删除</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/vendor/lucide.min.js"></script>
+  <script src="/static/shell.js"></script>
+  <script src="/static/review.js"></script>
+</body>
+</html>
